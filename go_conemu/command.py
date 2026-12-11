@@ -104,14 +104,14 @@ class GoConemu(DirectoryPaneCommand):
                             else:
                                 show_alert("3")
                                 # Mapping failed, fall back to the original behavior
-                                logger.log(f"Failed to create network mapping, falling back to original behavior")
+                                logger.log("Failed to create network mapping, falling back to original behavior")
                                 fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                                 logger.log(f"Falling back to original command: {fallback_cmd}")
                                 subprocess.call(fallback_cmd)
                         else:
                             show_alert("4")
                             # No free drive letters found, fall back to the original behavior
-                            logger.log(f"No free drive letters found, falling back to original behavior")
+                            logger.log("No free drive letters found, falling back to original behavior")
                             fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                             logger.log(f"Falling back to original command: {fallback_cmd}")
                             subprocess.call(fallback_cmd)

@@ -183,13 +183,13 @@ class GoConemu(DirectoryPaneCommand):
                                 subprocess.call(cmd)
                             else:
                                 # Mapping failed, fall back to the original behavior
-                                logger.log(f"Failed to create network mapping, falling back to original behavior")
+                                logger.log("Failed to create network mapping, falling back to original behavior")
                                 fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                                 logger.log(f"Falling back to original command: {fallback_cmd}")
                                 subprocess.call(fallback_cmd)
                         else:
                             # No free drive letters found, fall back to the original behavior
-                            logger.log(f"No free drive letters found, falling back to original behavior")
+                            logger.log("No free drive letters found, falling back to original behavior")
                             fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                             logger.log(f"Falling back to original command: {fallback_cmd}")
                             subprocess.call(fallback_cmd)
@@ -302,11 +302,11 @@ class MapNetworkDrive(DirectoryPaneCommand):
                                 
                             else:
                                 # Mapping failed
-                                logger.log(f"Failed to create network mapping")
+                                logger.log("Failed to create network mapping")
                                 show_alert(f"Failed to create network mapping for {server_share}")
                         else:
                             # No free drive letters found
-                            logger.log(f"No free drive letters found")
+                            logger.log("No free drive letters found")
                             show_alert("No free drive letters available for mapping")
                 else:
                     # Couldn't parse the network path

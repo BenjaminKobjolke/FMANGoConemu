@@ -7,6 +7,8 @@ tickets/
 HANDOFF.md
 claude-plans/
 PLAN.md
-graphify-out/
+/graphify-out/
+go_conemu/graphify-out/
 code_analysis_results/
 .reasonix/
+/coding-rules.json

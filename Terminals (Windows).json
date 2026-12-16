@@ -1,0 +1,14 @@
+[
+	{
+		"name": "ConEmu",
+		"exe": "C:\\Program Files\\ConEmu\\ConEmu64.exe",
+		"terminal": {
+			"args": [
+				"C:\\Program Files\\ConEmu\\ConEmu64.exe",
+				"-Single",
+				"-Dir",
+				"{curr_dir}"
+			]
+		}
+	}
+]

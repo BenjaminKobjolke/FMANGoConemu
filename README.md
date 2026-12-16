@@ -36,6 +36,12 @@ This improves compatibility with applications that don't handle UNC paths well a
 
 ## Notes
 
+### Select terminal (F9)
+
+With an fman++ build that includes plugin terminal presets from [#20449](https://github.com/BenjaminKobjolke/fman-plus-plus), restart fman, open **Command Palette > Select terminal**, and choose **ConEmu**. Press **F9** in the pane whose folder you want to open.
+
+This preset is listed only when `C:\Program Files\ConEmu\ConEmu64.exe` exists. It uses that fixed path and does not inherit `ConEmu Settings.json`, PATH or registry discovery, or GoConemu's network-drive mapping. Custom or portable installations can continue using **GoConemu** with **ALT+SHIFT+C**; changing `conemu_path` alone does not change this preset.
+
 ### Choosing a ConEmu installation
 
 The plugin discovers ConEmu when you press **ALT+SHIFT+C**. To select a specific installation,

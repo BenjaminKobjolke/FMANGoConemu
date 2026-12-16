@@ -4,3 +4,9 @@ __pycache__/
 tmp/commit_msg.tmp
 Sort Settings (Windows).json
 tickets/
+HANDOFF.md
+claude-plans/
+PLAN.md
+graphify-out/
+code_analysis_results/
+.reasonix/

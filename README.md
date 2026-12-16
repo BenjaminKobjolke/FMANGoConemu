@@ -36,8 +36,39 @@ This improves compatibility with applications that don't handle UNC paths well a
 
 ## Notes
 
-This plugin assumes that ConEmu executable is located at `C:\Program Files\ConEmu\ConEmu64.exe`. Please
-report if something goes wrong.
+### Choosing a ConEmu installation
+
+The plugin discovers ConEmu when you press **ALT+SHIFT+C**. To select a specific installation,
+set `conemu_path` to the full path of its executable (not a folder or a command with arguments):
+
+```json
+{
+  "conemu_path": "D:\\Tools\\ConEmu\\ConEmu64.exe"
+}
+```
+
+The plugin's default `ConEmu Settings.json` leaves this setting empty. An empty or invalid path
+falls back to automatic discovery. Discovery checks, in order:
+
+1. The configured `conemu_path` executable.
+2. `ConEmu64.exe`, then `ConEmu.exe` on `PATH`.
+3. `Software\\ConEmu` in `HKEY_LOCAL_MACHINE`, then `HKEY_CURRENT_USER`, in both 64-bit and
+   32-bit registry views. It checks the `InstallDir_x64`, `InstallDir`, and `InstallDir_x86`
+   directory values for `ConEmu64.exe`, then `ConEmu.exe`.
+4. `%ProgramFiles%\\ConEmu\\ConEmu64.exe`, then
+   `%ProgramFiles(x86)%\\ConEmu\\ConEmu.exe`.
+
+Portable, Scoop, and custom installations can be selected by setting `conemu_path`; they can also
+be found through `PATH` when their executable is available there. If no executable is found, the
+plugin shows the sources and locations it checked and explains how to set the path.
+
+To override the plugin default, open **Command Palette > Open data directory**, then create or
+edit `fman\\Plugins\\User\\Settings\\ConEmu Settings.json` beneath that directory. Restart
+fman after editing because settings are cached for the current session.
+
+Local folders open directly in ConEmu. For network folders, the plugin keeps the behavior above:
+it uses an existing drive mapping, or tries to map a free drive letter and opens that mapped path.
+If the path cannot be parsed, it uses a batch file with `pushd` to open the UNC location.
 
 ## Contributors
 

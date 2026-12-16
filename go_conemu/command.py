@@ -1,4 +1,4 @@
-from fman import DirectoryPaneCommand, show_alert
+from fman import DirectoryPaneCommand, load_json, show_alert
 from fman.url import as_human_readable, as_url
 import subprocess
 import os
@@ -11,16 +11,20 @@ from .utils import (
     create_batch_file
 )
 from .logger import Logger
+from .conemu_path import resolve_from_settings, discovery_alert
 
 class GoConemu(DirectoryPaneCommand):
     def __call__(self):
         # Initialize logger
-        show_alert("0")
         logger = Logger()
         log_file = logger.get_log_file_path()
         logger.log("=== New GoConemu execution ===")
         
-        conemu_path = "C:\\Program Files\\ConEmu\\ConEmu64.exe"
+        conemu_path, diagnostics = resolve_from_settings(load_json)
+        if conemu_path is None:
+            show_alert(discovery_alert(diagnostics))
+            return
+
         current_path = self.pane.get_path()
         human_readable_path = as_human_readable(current_path)
         

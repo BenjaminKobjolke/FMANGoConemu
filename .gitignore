@@ -3,3 +3,4 @@ __pycache__/
 /PLAN_*.md
 tmp/commit_msg.tmp
 Sort Settings (Windows).json
+tickets/

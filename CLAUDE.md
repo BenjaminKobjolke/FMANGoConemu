@@ -35,3 +35,15 @@ they are intentionally referenced, not imported.
 - fman owns plugin startup, command registration, and UI integration; this repository is not a standalone application.
 - Production Python code lives in `go_conemu/`.
 - The graphify scan root is `go_conemu/` only.
+
+## Code Analysis
+
+Run the changed-files analyzer after implementation work:
+
+```powershell
+cmd /c '.\tools\analyze_changed_and_new_files.bat'
+```
+
+It analyzes new and modified Python files against Git `HEAD`, includes untracked files,
+and exits nonzero when it reports a warning or error. Run the existing test, Ruff and
+mypy commands from `tools/tickets-watcher.json` for the corresponding project checks.

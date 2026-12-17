@@ -4,14 +4,20 @@
     "TICKETS_WATCHER_COMMANDS.md": 3
   },
   "command_check_scripts": [
+    "analyze_changed_and_new_files.bat",
+    "analyze_code_config.bat",
     "graphify_update.bat"
   ],
   "analysis_commands": [
+    ".\\tools\\analyze_changed_and_new_files.bat",
     "uv run pytest -v --timeout=120 tests/test_conemu_path.py",
     "uv run pytest -v --timeout=120 tests/test_go_conemu.py",
     "uv run ruff check go_conemu tests",
     "uv run mypy go_conemu"
   ],
+  "analysis_command_kinds": {
+    ".\\tools\\analyze_changed_and_new_files.bat": "code_quality"
+  },
   "analysis_commands_seen": {
     "scripts": [
       "graphify_update.bat"
@@ -21,6 +27,9 @@
   "analysis_tests_answered": true,
   "analysis_code_quality_answered": true,
   "analysis_command_states": {
+    ".\\tools\\analyze_changed_and_new_files.bat": {
+      "code_quality": "green"
+    },
     "uv run pytest -v --timeout=120 tests/test_conemu_path.py": {
       "test": "green"
     },

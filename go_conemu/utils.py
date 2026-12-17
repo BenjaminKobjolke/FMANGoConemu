@@ -1,8 +1,9 @@
-import string
 import ctypes
-import subprocess
-import re
 import os
+import re
+import string
+import subprocess
+
 
 def get_free_drive_letters():
     """Get a list of free drive letters in reverse alphabetical order (Z to A)"""

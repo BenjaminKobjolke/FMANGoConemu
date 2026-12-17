@@ -1,17 +1,19 @@
+import os
+import subprocess
+
 from fman import DirectoryPaneCommand, load_json, show_alert
 from fman.url import as_human_readable, as_url
-import subprocess
-import os
 
-from .utils import (
-    get_free_drive_letters,
-    find_existing_drive_mapping,
-    parse_network_path,
-    create_network_mapping,
-    create_batch_file
-)
+from .conemu_path import discovery_alert, resolve_from_settings
 from .logger import Logger
-from .conemu_path import resolve_from_settings, discovery_alert
+from .utils import (
+    create_batch_file,
+    create_network_mapping,
+    find_existing_drive_mapping,
+    get_free_drive_letters,
+    parse_network_path,
+)
+
 
 class GoConemu(DirectoryPaneCommand):
     def __call__(self):
@@ -86,9 +88,7 @@ class GoConemu(DirectoryPaneCommand):
                             logger.log(f"Creating new network mapping for {server_share}")
                             result = create_network_mapping(free_drive, server_share)
                             logger.log(f"Result of net use command: {result}")
-                            show_alert("1")
                             if result == 0:
-                                show_alert("2")
                                 # Mapping was successful
                                 # Construct the new path with the mapped drive
                                 new_path = f"{free_drive}{remaining_path}"
@@ -106,24 +106,20 @@ class GoConemu(DirectoryPaneCommand):
                                 logger.log(f"Launching ConEmu with command: {cmd}")
                                 subprocess.call(cmd)
                             else:
-                                show_alert("3")
                                 # Mapping failed, fall back to the original behavior
                                 logger.log("Failed to create network mapping, falling back to original behavior")
                                 fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                                 logger.log(f"Falling back to original command: {fallback_cmd}")
                                 subprocess.call(fallback_cmd)
                         else:
-                            show_alert("4")
                             # No free drive letters found, fall back to the original behavior
                             logger.log("No free drive letters found, falling back to original behavior")
                             fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                             logger.log(f"Falling back to original command: {fallback_cmd}")
                             subprocess.call(fallback_cmd)
                 else:
-                    show_alert("5")
                     # Couldn't parse the network path, fall back to the batch file approach
                     logger.log("Couldn't parse network path, using pushd approach")
-                    self.pane.set_path(new_url)
                     # Create a simple batch file to handle the network path
                     temp_batch_file = create_batch_file(human_readable_path, conemu_path, log_file)
                     logger.log(f"Created batch file: {temp_batch_file}")
@@ -133,17 +129,16 @@ class GoConemu(DirectoryPaneCommand):
                     logger.log(temp_batch_file)
                     os.startfile(temp_batch_file)
                 
-            except Exception as e:
+            except (OSError, ValueError, TypeError, subprocess.SubprocessError) as e:
                 # If anything goes wrong, log the error and fall back to the original behavior
-                logger.log(f"Error handling network path: {str(e)}")
+                logger.log(f"Error handling network path: {e!s}")
                 import traceback
                 logger.log(traceback.format_exc())
-                show_alert(f"Error handling network path: {str(e)}")
+                show_alert(f"Error handling network path: {e!s}")
                 
                 # Log the fallback command
                 fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
                 logger.log(f"Falling back to original command: {fallback_cmd}")
-                show_alert("6")
                 subprocess.call(fallback_cmd)
         else:
             # Not a network path, use the original behavior

@@ -3,7 +3,6 @@
 import os
 import shutil
 
-
 _REGISTRY_DEFAULT = object()
 SETTINGS_FILE = "ConEmu Settings.json"
 
@@ -16,7 +15,7 @@ def _normalize_path(value, environ):
         return None
     # Expand variables with the current environment, including Windows %NAME% syntax.
     for name, replacement in environ.items():
-        value = value.replace("%{}%".format(name), replacement)
+        value = value.replace(f"%{name}%", replacement)
     value = os.path.expandvars(value)
     value = os.path.expanduser(value)
     return value
@@ -39,16 +38,16 @@ def resolve_conemu_path(configured_path=None, environ=None, which=None, isfile=N
     def candidate(value, source):
         path = _normalize_path(value, environ)
         if path is None:
-            diagnostics.append("{}: no usable path was supplied".format(source))
+            diagnostics.append(f"{source}: no usable path was supplied")
             return None
         try:
             if isfile(path):
-                diagnostics.append("Checked {}: found {}".format(source, path))
+                diagnostics.append(f"Checked {source}: found {path}")
                 return path
         except (OSError, ValueError, TypeError) as error:
-            diagnostics.append("Checked {}: could not inspect {} ({})".format(source, path, error))
+            diagnostics.append(f"Checked {source}: could not inspect {path} ({error})")
             return None
-        diagnostics.append("Checked {}: {} is not a file".format(source, path))
+        diagnostics.append(f"Checked {source}: {path} is not a file")
         return None
 
     if isinstance(configured_path, str) and configured_path.strip().strip('"').strip():
@@ -62,14 +61,14 @@ def resolve_conemu_path(configured_path=None, environ=None, which=None, isfile=N
         try:
             located = which(executable)
         except (OSError, ValueError) as error:
-            diagnostics.append("PATH lookup for {} failed ({})".format(executable, error))
+            diagnostics.append(f"PATH lookup for {executable} failed ({error})")
             continue
         if located:
-            found = candidate(located, "PATH ({})".format(executable))
+            found = candidate(located, f"PATH ({executable})")
             if found:
                 return found, diagnostics
         else:
-            diagnostics.append("PATH: {} was not found".format(executable))
+            diagnostics.append(f"PATH: {executable} was not found")
 
     if registry_module is _REGISTRY_DEFAULT:
         try:
@@ -92,10 +91,10 @@ def resolve_conemu_path(configured_path=None, environ=None, which=None, isfile=N
         for root, root_name in roots:
             for view_flag, view_name in views:
                 access = getattr(registry_module, "KEY_READ", 0) | view_flag
-                source = "{} {} registry view".format(root_name, view_name)
+                source = f"{root_name} {view_name} registry view"
                 try:
                     with registry_module.OpenKey(root, key_path, 0, access) as key:
-                        diagnostics.append("Searched {} ({})".format(source, key_path))
+                        diagnostics.append(f"Searched {source} ({key_path})")
                         for value_name in value_names:
                             try:
                                 value, _kind = registry_module.QueryValueEx(key, value_name)
@@ -103,21 +102,21 @@ def resolve_conemu_path(configured_path=None, environ=None, which=None, isfile=N
                                 continue
                             directory = _normalize_path(value, environ)
                             if directory is None:
-                                diagnostics.append("{}: {} is not a usable directory".format(source, value_name))
+                                diagnostics.append(f"{source}: {value_name} is not a usable directory")
                                 continue
                             try:
                                 if not isdir(directory):
-                                    diagnostics.append("{}: {} is not a directory".format(source, directory))
+                                    diagnostics.append(f"{source}: {directory} is not a directory")
                                     continue
                             except (OSError, ValueError, TypeError) as error:
-                                diagnostics.append("{}: could not inspect {} ({})".format(source, directory, error))
+                                diagnostics.append(f"{source}: could not inspect {directory} ({error})")
                                 continue
                             for name in ("ConEmu64.exe", "ConEmu.exe"):
-                                found = candidate(os.path.join(directory, name), "{} {}".format(source, value_name))
+                                found = candidate(os.path.join(directory, name), f"{source} {value_name}")
                                 if found:
                                     return found, diagnostics
                 except (OSError, ValueError, TypeError) as error:
-                    diagnostics.append("{} could not be searched ({})".format(source, error))
+                    diagnostics.append(f"{source} could not be searched ({error})")
 
     program_files = environ.get("ProgramFiles")
     if program_files:
@@ -143,10 +142,10 @@ def resolve_from_settings(load_json):
     settings_diagnostics = []
     try:
         settings = load_json(SETTINGS_FILE, default={})
-    except Exception as error:
+    except (OSError, ValueError, TypeError) as error:
         settings = None
         settings_diagnostics.append(
-            "Settings could not be loaded ({}); continuing automatic discovery".format(type(error).__name__)
+            f"Settings could not be loaded ({type(error).__name__}); continuing automatic discovery"
         )
 
     if isinstance(settings, dict):
@@ -161,10 +160,10 @@ def resolve_from_settings(load_json):
 
 def discovery_alert(diagnostics):
     """Build the actionable message shown when no ConEmu executable was found."""
-    checked = "\n".join("• {}".format(item) for item in diagnostics)
+    checked = "\n".join(f"• {item}" for item in diagnostics)
     return (
-        "ConEmu could not be found. Checked locations and sources:\n{}\n\n"
+        f"ConEmu could not be found. Checked locations and sources:\n{checked}\n\n"
         "Set conemu_path to the full executable path in "
         "%APPDATA%\\fman\\Plugins\\User\\Settings\\ConEmu Settings.json, "
         "then restart fman."
-    ).format(checked)
+    )

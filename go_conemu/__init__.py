@@ -1,13 +1,15 @@
+import ctypes
+import datetime
+import os
+import re
+import string
+import subprocess
+import traceback
+
 from fman import DirectoryPaneCommand, load_json, show_alert
 from fman.url import as_human_readable, as_url
-from .conemu_path import resolve_from_settings, discovery_alert
-import subprocess
-import os
-import string
-import ctypes
-import re
-import datetime
-import traceback
+
+from .conemu_path import discovery_alert, resolve_from_settings
 
 # Set to True to enable logging
 ENABLE_LOGGING = True
@@ -29,11 +31,11 @@ class Logger:
             timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
             with open(self.log_file, 'a', encoding='utf-8') as f:
                 f.write(f"[{timestamp}] {message}\n")
-        except Exception as e:
+        except OSError as e:
             # Print the error to stderr or show an alert
             import sys
-            print(f"Error writing to log file: {str(e)}", file=sys.stderr)
-            show_alert(f"Error writing to log file: {str(e)}")
+            print(f"Error writing to log file: {e!s}", file=sys.stderr)
+            show_alert(f"Error writing to log file: {e!s}")
     
     def get_log_file_path(self):
         """Get the path to the log file"""
@@ -211,11 +213,11 @@ class GoConemu(DirectoryPaneCommand):
                     logger.log(temp_batch_file)
                     os.startfile(temp_batch_file)
                 
-            except Exception as e:
+            except (OSError, ValueError, TypeError, subprocess.SubprocessError) as e:
                 # If anything goes wrong, log the error and fall back to the original behavior
-                logger.log(f"Error handling network path: {str(e)}")
+                logger.log(f"Error handling network path: {e!s}")
                 logger.log(traceback.format_exc())
-                show_alert(f"Error handling network path: {str(e)}")
+                show_alert(f"Error handling network path: {e!s}")
                 
                 # Log the fallback command
                 fallback_cmd = f'"{conemu_path}" -Single -Dir "{human_readable_path}"'
@@ -231,7 +233,6 @@ class MapNetworkDrive(DirectoryPaneCommand):
     def __call__(self):
         # Initialize logger
         logger = Logger()
-        log_file = logger.get_log_file_path()
         logger.log("=== New MapNetworkDrive execution ===")
         
         current_path = self.pane.get_path()
@@ -318,11 +319,11 @@ class MapNetworkDrive(DirectoryPaneCommand):
                     logger.log("Couldn't parse network path")
                     show_alert("Invalid network path format")
                 
-            except Exception as e:
+            except (OSError, ValueError, TypeError, subprocess.SubprocessError) as e:
                 # If anything goes wrong, log the error
-                logger.log(f"Error handling network path: {str(e)}")
+                logger.log(f"Error handling network path: {e!s}")
                 logger.log(traceback.format_exc())
-                show_alert(f"Error handling network path: {str(e)}")
+                show_alert(f"Error handling network path: {e!s}")
         else:
             # Not a network path
             logger.log("Not a network path")

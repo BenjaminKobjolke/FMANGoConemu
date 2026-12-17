@@ -1,7 +1,7 @@
-import unittest
-from unittest import mock
 import importlib.util
+import unittest
 from pathlib import Path
+from unittest import mock
 
 _resolver_path = Path(__file__).parents[1] / "go_conemu" / "conemu_path.py"
 _resolver_spec = importlib.util.spec_from_file_location("conemu_path_under_test", _resolver_path)

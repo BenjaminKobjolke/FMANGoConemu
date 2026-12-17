@@ -7,6 +7,10 @@ requires-python = ">=3.8"
 timeout = 120
 pythonpath = ["."]
 
+[[tool.mypy.overrides]]
+module = ["fman", "fman.*"]
+ignore_missing_imports = true
+
 [dependency-groups]
 dev = [
     "mypy>=1.14.1",

@@ -6,7 +6,12 @@
   "command_check_scripts": [
     "graphify_update.bat"
   ],
-  "analysis_commands": [],
+  "analysis_commands": [
+    "uv run pytest -v --timeout=120 tests/test_conemu_path.py",
+    "uv run pytest -v --timeout=120 tests/test_go_conemu.py",
+    "uv run ruff check go_conemu tests",
+    "uv run mypy go_conemu"
+  ],
   "analysis_commands_seen": {
     "scripts": [
       "graphify_update.bat"
@@ -14,5 +19,19 @@
     "tests": true
   },
   "analysis_tests_answered": true,
-  "analysis_code_quality_answered": true
+  "analysis_code_quality_answered": true,
+  "analysis_command_states": {
+    "uv run pytest -v --timeout=120 tests/test_conemu_path.py": {
+      "test": "green"
+    },
+    "uv run pytest -v --timeout=120 tests/test_go_conemu.py": {
+      "test": "green"
+    },
+    "uv run ruff check go_conemu tests": {
+      "test": "failed"
+    },
+    "uv run mypy go_conemu": {
+      "test": "failed"
+    }
+  }
 }

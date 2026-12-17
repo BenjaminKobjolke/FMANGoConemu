@@ -28,10 +28,10 @@
       "test": "green"
     },
     "uv run ruff check go_conemu tests": {
-      "test": "failed"
+      "test": "green"
     },
     "uv run mypy go_conemu": {
-      "test": "failed"
+      "test": "green"
     }
   }
 }

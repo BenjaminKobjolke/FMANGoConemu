@@ -1,0 +1,16 @@
+[project]
+name = "fman-goconemu"
+version = "0.1.0"
+requires-python = ">=3.8"
+
+[tool.pytest.ini_options]
+timeout = 120
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.14.1",
+    "pytest>=8.3.5",
+    "pytest-timeout>=2.4.0",
+    "ruff>=0.17.7",
+]
